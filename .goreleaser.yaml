@@ -1,0 +1,103 @@
+project_name: google-slides-go-mcp
+
+before:
+  hooks:
+    - go mod tidy
+    - go generate ./...
+
+builds:
+  - env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - windows
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
+    binary: google-slides-go-mcp
+
+archives:
+  - format: tar.gz
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else if eq .Arch "386" }}i386
+      {{- else }}{{ .Arch }}{{ end }}
+      {{- if .Arm }}v{{ .Arm }}{{ end }}
+    format_overrides:
+    - goos: windows
+      format: zip
+    files:
+      - README.md
+      - LICENSE
+      - config.example.json
+
+checksum:
+  name_template: 'checksums.txt'
+
+snapshot:
+  name_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  use: github
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
+      - '^ci:'
+      - Merge pull request
+      - Merge branch
+  groups:
+    - title: Features
+      regexp: "^feat"
+    - title: Bug Fixes
+      regexp: "^fix"
+    - title: Performance
+      regexp: "^perf"
+    - title: Refactor
+      regexp: "^refactor"
+
+release:
+  github:
+    owner: ngs
+    name: google-slides-go-mcp
+  draft: false
+  prerelease: auto
+  name_template: "{{.ProjectName}}-v{{.Version}}"
+  header: |
+    ## google-slides-go-mcp Release
+
+    Model Context Protocol server for Google Slides integration.
+
+nfpms:
+  - maintainer: Atsushi Nagase <a@ngs.io>
+    description: MCP server for Google Slides with multi-account OAuth support
+    homepage: https://github.com/ngs/google-slides-go-mcp
+    license: MIT
+    formats:
+      - deb
+      - rpm
+      - apk
+
+brews:
+  - name: google-slides-go-mcp
+    homepage: https://github.com/ngs/google-slides-go-mcp
+    description: MCP server for Google Slides integration
+    license: MIT
+    repository:
+      owner: ngs
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    commit_author:
+      name: goreleaserbot
+      email: bot@goreleaser.com
+    folder: Formula
+    test: |
+      system "#{bin}/google-slides-go-mcp", "--version"
+    install: |
+      bin.install "google-slides-go-mcp"

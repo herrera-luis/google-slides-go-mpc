@@ -1,0 +1,16 @@
+name: google-slides-go-mcp
+
+services:
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: google-slides-go-mcp:local
+    container_name: google-slides-go-mcp
+    stdin_open: true
+    tty: true
+    environment:
+      - HOME=/home/app
+    volumes:
+      - ./.local/google-slides-go-mcp/config:/home/app/.google-slides-go-mcp
+      - ./.local/google-slides-go-mcp/accounts:/home/app/.google-slides-go-mcp-accounts
